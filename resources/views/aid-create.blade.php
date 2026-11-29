@@ -97,6 +97,18 @@
                         </p>
                     </div>
 
+                    @if ($errors->any())
+                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+                                <span>Mohon periksa kembali formulir pengajuan Anda:</span>
+                            </p>
+                            @foreach ($errors->all() as $error)
+                                <p class="pl-5">• {{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <form action="{{ route('aid.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                         @csrf
                         
@@ -105,7 +117,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">
                                 Nama Lengkap <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" name="name" required placeholder="Nama lengkap sesuai identitas mahasiswa"
+                            <input type="text" name="name" value="{{ old('name', Auth::check() ? Auth::user()->name : '') }}" required placeholder="Nama lengkap sesuai identitas mahasiswa"
                                 class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                         </div>
 
@@ -114,7 +126,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">
                                 Nomor WhatsApp Aktif <span class="text-rose-500">*</span>
                             </label>
-                            <input type="tel" name="whatsapp" required placeholder="Contoh: 0812 3456 7890"
+                            <input type="tel" name="whatsapp" value="{{ old('whatsapp', Auth::check() ? Auth::user()->phone : '') }}" required placeholder="Contoh: 0812 3456 7890"
                                 class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                             <span class="text-[11px] text-[#5F6A64] block">Admin akan menghubungi nomor ini untuk konfirmasi tiket porsi makan.</span>
                         </div>
@@ -128,7 +140,9 @@
                                 <select name="university" required class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                                     <option value="">-- Pilih Kampus --</option>
                                     @foreach($campuses as $campus)
-                                        <option value="{{ $campus }}">{{ $campus }}</option>
+                                        <option value="{{ $campus }}" {{ old('university', Auth::check() ? Auth::user()->university : '') === $campus ? 'selected' : '' }}>
+                                            {{ $campus }}
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
@@ -137,24 +151,42 @@
                                 <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">
                                     NIM (Nomor Induk) <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" name="nim" required placeholder="Contoh: F1D022001"
+                                <input type="text" name="nim" value="{{ old('nim', Auth::check() ? Auth::user()->student_id : '') }}" required placeholder="Contoh: F1D022001"
                                     class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                             </div>
                         </div>
 
-                        <!-- Upload KTM (Figma upload box) -->
+                        <!-- Upload KTM (Interactive Live Preview) -->
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">
                                 Upload Foto KTM (Kartu Tanda Mahasiswa) <span class="text-rose-500">*</span>
                             </label>
-                            <div class="border-2 border-dashed border-[#DEE4DC] hover:border-[#2A6046] rounded-2xl p-6 text-center cursor-pointer bg-[#F4F7F3] transition relative">
-                                <input type="file" name="ktm_photo" id="ktm_photo" accept="image/*,.pdf" required class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
-                                <div class="space-y-2 pointer-events-none">
-                                    <div class="w-12 h-12 rounded-full bg-[#EAEFE8] text-[#2A6046] flex items-center justify-center mx-auto">
+                            <div id="ktm-dropzone" class="border-2 border-dashed border-[#DEE4DC] hover:border-[#2A6046] rounded-2xl p-6 text-center cursor-pointer bg-[#F4F7F3] transition relative group">
+                                <input type="file" name="ktm_photo" id="ktm-input" accept="image/jpeg,image/png,image/jpg,image/webp,application/pdf" required class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-20">
+                                
+                                <div id="ktm-placeholder" class="space-y-2 pointer-events-none">
+                                    <div class="w-12 h-12 rounded-full bg-[#EAEFE8] text-[#2A6046] flex items-center justify-center mx-auto group-hover:bg-[#DEE4DC] transition">
                                         <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-sm font-bold text-[#1F3B2E]">Klik atau geser foto KTM ke sini</p>
-                                    <p class="text-xs text-[#5F6A64]">Format yang didukung: JPG, PNG, atau PDF (Maksimal 10 MB)</p>
+                                    <p class="text-xs text-[#5F6A64]">Format yang didukung: JPG, PNG, WEBP, atau PDF (Maksimal 10 MB)</p>
+                                </div>
+
+                                <div id="ktm-preview-container" class="hidden space-y-3 z-10 relative pointer-events-none">
+                                    <div id="ktm-preview-image-wrapper" class="hidden">
+                                        <img id="ktm-preview-image" src="#" alt="Foto KTM" class="max-h-48 rounded-xl mx-auto border border-[#DEE4DC] shadow-sm object-contain bg-white p-1">
+                                    </div>
+                                    <div id="ktm-preview-pdf-wrapper" class="hidden">
+                                        <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto shadow-sm">
+                                            <i data-lucide="file-text" class="w-7 h-7"></i>
+                                        </div>
+                                    </div>
+                                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                                        <span id="ktm-preview-filename" class="truncate max-w-[200px]">ktm.jpg</span>
+                                        <span id="ktm-preview-filesize" class="text-emerald-600 font-normal">(0 KB)</span>
+                                    </div>
+                                    <p class="text-[11px] text-[#5F6A64]">KTM terpilih. Klik kembali jika ingin mengganti file.</p>
                                 </div>
                             </div>
                         </div>
@@ -165,7 +197,7 @@
                                 Alasan & Kondisi Saat Ini <span class="text-rose-500">*</span>
                             </label>
                             <textarea name="reason" rows="4" required placeholder="Ceritakan secara singkat kondisi Anda saat ini (contoh: kiriman bulanan belum tiba, uang saku habis untuk berobat/tugas, dsb)..."
-                                class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition"></textarea>
+                                class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">{{ old('reason') }}</textarea>
                         </div>
 
                         <!-- Checkbox Persetujuan -->
@@ -188,6 +220,56 @@
                         </div>
 
                     </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@push('scripts')
+<script>
+    const ktmInput = document.getElementById('ktm-input');
+    const ktmPlaceholder = document.getElementById('ktm-placeholder');
+    const ktmPreviewContainer = document.getElementById('ktm-preview-container');
+    const ktmPreviewImage = document.getElementById('ktm-preview-image');
+    const ktmPreviewImageWrapper = document.getElementById('ktm-preview-image-wrapper');
+    const ktmPreviewPdfWrapper = document.getElementById('ktm-preview-pdf-wrapper');
+    const ktmFilenameEl = document.getElementById('ktm-preview-filename');
+    const ktmFilesizeEl = document.getElementById('ktm-preview-filesize');
+    const ktmDropzone = document.getElementById('ktm-dropzone');
+
+    if (ktmInput) {
+        ktmInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                ktmFilenameEl.textContent = file.name;
+                ktmFilesizeEl.textContent = '(' + (file.size / 1024).toFixed(1) + ' KB)';
+                ktmDropzone.classList.add('border-emerald-500', 'bg-emerald-50/20');
+
+                ktmPlaceholder.classList.add('hidden');
+                ktmPreviewContainer.classList.remove('hidden');
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        ktmPreviewImage.src = e.target.result;
+                        ktmPreviewImageWrapper.classList.remove('hidden');
+                        ktmPreviewPdfWrapper.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    ktmPreviewImageWrapper.classList.add('hidden');
+                    ktmPreviewPdfWrapper.classList.remove('hidden');
+                }
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }
+        });
+    }
+</script>
+@endpush
                 </div>
             </div>
 

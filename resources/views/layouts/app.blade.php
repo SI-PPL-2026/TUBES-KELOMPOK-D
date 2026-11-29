@@ -97,15 +97,79 @@
                 </a>
             </nav>
 
-            <!-- Akses Akun & Tombol Aksi -->
-            <div class="hidden sm:flex items-center gap-5">
-                <a href="{{ route('login') }}" class="text-[15px] font-bold text-[#2A6046] hover:text-[#1F3B2E] transition">
-                    Masuk
-                </a>
-                <a href="{{ route('register') }}" class="px-[22px] py-[12px] bg-[#2A6046] hover:bg-[#1F3B2E] text-white text-[15px] font-bold rounded-[8px] transition shadow-sm">
-                    Daftar
-                </a>
-            </div>
+            <!-- Akses Akun / Profil Pengguna -->
+            @auth
+                <!-- Profile Dropdown (Desktop) -->
+                <div class="hidden sm:flex items-center gap-3 relative" id="profile-container">
+                    <button type="button" id="profile-dropdown-btn" class="flex items-center gap-3 py-1.5 px-3 rounded-full hover:bg-[#F4F7F3] border border-[#DEE4DC] transition group shadow-sm bg-white">
+                        <!-- User Avatar Circle -->
+                        @if(Auth::user()->profile_photo)
+                            <img src="{{ Auth::user()->profile_photo }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover border border-[#DEE4DC] shadow-sm">
+                        @else
+                            <div class="w-8 h-8 rounded-full bg-[#2A6046] text-white font-black text-xs flex items-center justify-center uppercase shadow-sm group-hover:bg-[#1F3B2E] transition">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                            </div>
+                        @endif
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-bold text-[#1F3B2E] max-w-[130px] truncate leading-tight">
+                                {{ Auth::user()->name }}
+                            </span>
+                            <span class="text-[10px] font-bold text-[#2A6046] uppercase tracking-wider flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                {{ ucfirst(Auth::user()->role ?? 'pengguna') }}
+                            </span>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-[#5F6A64] group-hover:text-[#1F3B2E] transition"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#DEE4DC] py-2 z-50 divide-y divide-[#DEE4DC]">
+                        <div class="px-4 py-3">
+                            <p class="text-[11px] text-[#5F6A64] font-medium">Masuk sebagai</p>
+                            <p class="text-sm font-black text-[#1F3B2E] truncate">{{ Auth::user()->name }}</p>
+                            <p class="text-xs text-[#5F6A64] truncate">{{ Auth::user()->email }}</p>
+                            <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAEFE8] text-[11px] font-bold text-[#2A6046] capitalize">
+                                <span>Peran:</span>
+                                <span>{{ Auth::user()->role ?? 'pengguna' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="py-1.5">
+                            <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-[#1F3B2E] hover:bg-[#F4F7F3] hover:text-[#2A6046] transition">
+                                <i data-lucide="user-cog" class="w-4 h-4 text-[#2A6046]"></i>
+                                <span>Kelola Akun</span>
+                            </a>
+                            <a href="{{ route('aid.create') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-[#1F3B2E] hover:bg-[#F4F7F3] hover:text-[#2A6046] transition">
+                                <i data-lucide="utensils" class="w-4 h-4 text-[#2A6046]"></i>
+                                <span>Ajukan Bantuan Nasi</span>
+                            </a>
+                            <a href="{{ route('donation.create') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-[#1F3B2E] hover:bg-[#F4F7F3] hover:text-[#2A6046] transition">
+                                <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+                                <span>Bantu Donasi</span>
+                            </a>
+                        </div>
+
+                        <div class="py-1">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 transition text-left">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span>Keluar dari Akun</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div class="hidden sm:flex items-center gap-5">
+                    <a href="{{ route('login') }}" class="text-[15px] font-bold text-[#2A6046] hover:text-[#1F3B2E] transition">
+                        Masuk
+                    </a>
+                    <a href="{{ route('register') }}" class="px-[22px] py-[12px] bg-[#2A6046] hover:bg-[#1F3B2E] text-white text-[15px] font-bold rounded-[8px] transition shadow-sm">
+                        Daftar
+                    </a>
+                </div>
+            @endauth
 
             <!-- Mobile Menu Toggle Button -->
             <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-[#1F3B2E] hover:bg-[#EAEFE8]" aria-label="Toggle Menu">
@@ -127,18 +191,54 @@
             <a href="{{ route('contact') }}" class="block py-2 text-[15px] font-semibold {{ request()->routeIs('contact*') ? 'text-[#2A6046]' : 'text-[#2B3A33]' }}">
                 Hubungi kami
             </a>
-            <div class="pt-3 border-t border-[#DEE4DC] flex flex-col gap-2">
-                <a href="{{ route('aid.create') }}" class="w-full text-center py-2.5 bg-[#2A6046] text-white font-bold rounded-lg text-sm">
-                    Ajukan Bantuan
-                </a>
-                <a href="{{ route('donation.create') }}" class="w-full text-center py-2.5 border border-[#2A6046] text-[#2A6046] font-bold rounded-lg text-sm">
-                    Bantu Donasi
-                </a>
-                <div class="flex items-center justify-between pt-2">
-                    <a href="{{ route('login') }}" class="text-sm font-bold text-[#2A6046]">Masuk ke Akun</a>
-                    <a href="{{ route('register') }}" class="text-sm font-bold text-[#5F6A64]">Belum punya akun?</a>
+            
+            @auth
+                <div class="pt-3 border-t border-[#DEE4DC] space-y-3">
+                    <div class="p-3 bg-[#F4F7F3] rounded-xl flex items-center gap-3">
+                        @if(Auth::user()->profile_photo)
+                            <img src="{{ Auth::user()->profile_photo }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full object-cover border border-[#DEE4DC]">
+                        @else
+                            <div class="w-10 h-10 rounded-full bg-[#2A6046] text-white font-black text-sm flex items-center justify-center uppercase">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                            </div>
+                        @endif
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-[#1F3B2E] truncate">{{ Auth::user()->name }}</p>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#2A6046] bg-[#EAEFE8] px-2 py-0.5 rounded-full">
+                                {{ Auth::user()->role ?? 'pengguna' }}
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="w-full text-center py-2.5 bg-[#EAEFE8] text-[#2A6046] font-bold rounded-lg text-sm block">
+                        Kelola Akun
+                    </a>
+                    <a href="{{ route('aid.create') }}" class="w-full text-center py-2.5 bg-[#2A6046] text-white font-bold rounded-lg text-sm block">
+                        Ajukan Bantuan
+                    </a>
+                    <a href="{{ route('donation.create') }}" class="w-full text-center py-2.5 border border-[#2A6046] text-[#2A6046] font-bold rounded-lg text-sm block">
+                        Bantu Donasi
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full py-2.5 text-center text-rose-600 font-bold text-sm hover:bg-rose-50 rounded-lg transition">
+                            Keluar dari Akun
+                        </button>
+                    </form>
                 </div>
-            </div>
+            @else
+                <div class="pt-3 border-t border-[#DEE4DC] flex flex-col gap-2">
+                    <a href="{{ route('aid.create') }}" class="w-full text-center py-2.5 bg-[#2A6046] text-white font-bold rounded-lg text-sm">
+                        Ajukan Bantuan
+                    </a>
+                    <a href="{{ route('donation.create') }}" class="w-full text-center py-2.5 border border-[#2A6046] text-[#2A6046] font-bold rounded-lg text-sm">
+                        Bantu Donasi
+                    </a>
+                    <div class="flex items-center justify-between pt-2">
+                        <a href="{{ route('login') }}" class="text-sm font-bold text-[#2A6046]">Masuk ke Akun</a>
+                        <a href="{{ route('register') }}" class="text-sm font-bold text-[#5F6A64]">Belum punya akun?</a>
+                    </div>
+                </div>
+            @endauth
         </div>
     </header>
 
@@ -251,6 +351,21 @@
         if (menuBtn && mobileMenu) {
             menuBtn.addEventListener('click', () => {
                 mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profile-dropdown-btn');
+        const profileMenu = document.getElementById('profile-dropdown-menu');
+        if (profileBtn && profileMenu) {
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileMenu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                    profileMenu.classList.add('hidden');
+                }
             });
         }
     </script>

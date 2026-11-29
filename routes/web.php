@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes - Figma screens
@@ -29,9 +30,22 @@ Route::post('/bantu', [HomeController::class, 'donationStore'])->name('donation.
 // Authentication pages matching SIDAPUR design
 Route::get('/masuk', [HomeController::class, 'login'])->name('login');
 Route::get('/login', [HomeController::class, 'login'])->name('login.alias');
+Route::post('/masuk', [HomeController::class, 'loginStore'])->name('login.store');
 
 Route::get('/daftar', [HomeController::class, 'register'])->name('register');
 Route::get('/register', [HomeController::class, 'register'])->name('register.alias');
+Route::post('/daftar', [HomeController::class, 'registerStore'])->name('register.store');
+
+Route::post('/keluar', [HomeController::class, 'logout'])->name('logout');
+
+// Kelola Akun (Profile CRUD)
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/kelola-akun', [ProfileController::class, 'edit'])->name('profile.edit.alias');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
 Route::get('/dashboard', function () {
     return redirect()->route('home')->with('info', 'Selamat datang di SIDAPUR.');

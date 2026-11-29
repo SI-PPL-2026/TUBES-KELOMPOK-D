@@ -20,34 +20,43 @@
                 </div>
                 <h1 class="text-2xl font-black text-[#1F3B2E] tracking-tight">Daftar Akun SIDAPUR</h1>
                 <p class="text-xs sm:text-sm text-[#5F6A64]">
-                    Bergabung sebagai Donatur atau Penerima Manfaat Nasi Darurat.
+                    Buat akun untuk mulai bergotong-royong berbagi atau mengajukan bantuan pangan.
                 </p>
             </div>
 
-            <form action="{{ route('home') }}" method="GET" class="space-y-4">
+            @if ($errors->any())
+                <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p class="flex items-center gap-1.5 font-medium">
+                            <span>•</span> {{ $error }}
+                        </p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('register.store') }}" method="POST" class="space-y-4">
+                @csrf
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Nama Lengkap</label>
-                    <input type="text" required placeholder="Nama sesuai identitas"
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama sesuai identitas"
                         class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Daftar Sebagai</label>
-                    <select required class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
-                        <option value="donatur">Donatur (Ingin Berbagi)</option>
-                        <option value="penerima">Mahasiswa / Penerima Manfaat</option>
-                    </select>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Alamat Email</label>
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com"
+                        class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Nomor WhatsApp</label>
-                    <input type="tel" required placeholder="0812 3456 7890"
+                    <input type="tel" name="phone" value="{{ old('phone') }}" required placeholder="0812 3456 7890"
                         class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Kata Sandi</label>
-                    <input type="password" required placeholder="Minimal 8 karakter"
+                    <input type="password" name="password" required placeholder="Minimal 6 karakter"
                         class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 

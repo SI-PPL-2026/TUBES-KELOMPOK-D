@@ -95,7 +95,7 @@
                     </span>
                 </div>
                 <div class="w-full h-3 bg-white border border-[#DEE4DC] rounded-full overflow-hidden">
-                    <div class="h-full bg-[#2A6046] rounded-full transition-all duration-500" style="width: {{ $campus['percent'] }}%"></div>
+                    <div class="h-full bg-[#2A6046] rounded-full transition-all duration-500" style="<?php echo 'width: ' . ($campus['percent'] ?? 0) . '%;'; ?>"></div>
                 </div>
             </div>
             @endforeach

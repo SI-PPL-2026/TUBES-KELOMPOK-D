@@ -24,10 +24,21 @@
                 </p>
             </div>
 
-            <form action="{{ route('home') }}" method="GET" class="space-y-4">
+            @if ($errors->any())
+                <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p class="flex items-center gap-1.5 font-medium">
+                            <span>•</span> {{ $error }}
+                        </p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+                @csrf
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Email / WhatsApp</label>
-                    <input type="text" required placeholder="nama@email.com atau 0812..."
+                    <input type="text" name="login" value="{{ old('login') }}" required placeholder="nama@email.com atau 0812..."
                         class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 
@@ -36,7 +47,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Kata Sandi</label>
                         <a href="#" class="text-xs text-[#2A6046] font-semibold hover:underline">Lupa sandi?</a>
                     </div>
-                    <input type="password" required placeholder="••••••••"
+                    <input type="password" name="password" required placeholder="••••••••"
                         class="w-full px-4 py-3 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
                 </div>
 
