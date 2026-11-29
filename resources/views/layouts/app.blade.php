@@ -103,7 +103,7 @@
 
     <!-- Navigasi Utama (Figma 1:1) -->
     <header class="w-full bg-white border-b border-[#DEE4DC] sticky top-0 z-50">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-[88px] flex items-center justify-between">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 h-[88px] flex items-center justify-between">
             
             <!-- Identitas / Logo -->
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">

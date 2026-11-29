@@ -19,6 +19,9 @@ Route::get('/hubungi', [HomeController::class, 'contact'])->name('contact');
 Route::get('/kontak', [HomeController::class, 'contact'])->name('contact.alias');
 Route::post('/hubungi', [HomeController::class, 'contactStore'])->name('contact.store');
 
+// Review (Ulasan Komunitas)
+Route::post('/ulasan', [HomeController::class, 'reviewStore'])->name('review.store');
+
 // Aid Request (Ajukan Bantuan - Penerima)
 Route::get('/ajukan', [HomeController::class, 'aidCreate'])->name('aid.create');
 Route::get('/ajukan-bantuan', [HomeController::class, 'aidCreate'])->name('aid.create.alias');

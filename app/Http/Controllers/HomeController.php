@@ -16,91 +16,112 @@ use Exception;
 class HomeController extends Controller
 {
     /**
-     * Fallback baseline data matching Figma design
+     * Ambil data keuangan dan penyaluran aktual dari database
      */
-    private function getBaselineMetrics()
+    private function getTransparencyData(): array
     {
+        $inflow = (float) Finance::where('type', 'inflow')->sum('amount');
+        $outflow = (float) Finance::where('type', 'outflow')->sum('amount');
+        $balance = $inflow - $outflow;
+
+        $totalRecipients = AidRequest::where('status', 'completed')->count();
+        $totalDonors = Donation::where('status', 'verified')->count();
+
+        $completedByCampus = AidRequest::where('status', 'completed')
+            ->select('university', DB::raw('SUM(nominal) as total'))
+            ->groupBy('university')
+            ->orderByDesc('total')
+            ->get();
+
+        $totalCampusAmount = (float) $completedByCampus->sum('total');
+
+        $campusDistribution = $completedByCampus->map(function ($row) use ($totalCampusAmount) {
+            $amount = (float) $row->total;
+            $percent = $totalCampusAmount > 0 ? round(($amount / $totalCampusAmount) * 100, 1) : 0;
+
+            return [
+                'name' => $row->university,
+                'amount' => $amount,
+                'percent' => $percent,
+            ];
+        })->values()->all();
+
+        $transactions = Finance::latest()
+            ->take(20)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'date' => $item->created_at->format('d M Y'),
+                    'title' => $item->description,
+                    'type' => $item->type,
+                    'amount' => (float) $item->amount,
+                    'status' => $item->type === 'inflow' ? 'Terverifikasi' : 'Tersalurkan',
+                ];
+            })->values()->all();
+
         return [
-            'inflow' => 48000000,
-            'outflow' => 39600000,
-            'balance' => 8400000,
-            'totalRecipients' => 12480,
-            'totalDonors' => 840,
+            'inflow' => $inflow,
+            'outflow' => $outflow,
+            'balance' => $balance,
+            'totalRecipients' => $totalRecipients,
+            'totalDonors' => $totalDonors,
+            'campusDistribution' => $campusDistribution,
+            'transactions' => $transactions,
         ];
     }
 
     public function index()
     {
-        $metrics = $this->getBaselineMetrics();
+        $data = $this->getTransparencyData();
 
-        try {
-            $dbInflow = Finance::where('type', 'inflow')->sum('amount');
-            $dbOutflow = Finance::where('type', 'outflow')->sum('amount');
-            if ($dbInflow > 0 || $dbOutflow > 0) {
-                $metrics['inflow'] = $dbInflow;
-                $metrics['outflow'] = $dbOutflow;
-                $metrics['balance'] = $dbInflow - $dbOutflow;
-            }
+        $reviews = Review::where('is_visible', true)
+            ->latest()
+            ->take(6)
+            ->get()
+            ->map(function ($review) {
+                $words = preg_split('/\s+/', trim($review->reviewer_name));
+                $initials = collect($words)->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('');
 
-            $countRecipients = AidRequest::where('status', 'completed')->count();
-            if ($countRecipients > 0) {
-                $metrics['totalRecipients'] = $countRecipients;
-            }
-
-            $countDonors = Donation::where('status', 'verified')->count();
-            if ($countDonors > 0) {
-                $metrics['totalDonors'] = $countDonors;
-            }
-        } catch (Exception $e) {
-            // Gunakan baseline Figma jika database belum dikonfigurasi
-        }
-
-        $campusDistribution = [
-            ['name' => 'Universitas Jenderal Soedirman (UNSOED)', 'amount' => 15200000, 'percent' => 38.4],
-            ['name' => 'UIN Prof. K.H. Saifuddin Zuhri (UIN Saizu)', 'amount' => 9800000, 'percent' => 24.7],
-            ['name' => 'Universitas Muhammadiyah Purwokerto (UMP)', 'amount' => 6400000, 'percent' => 16.2],
-            ['name' => 'Institut Teknologi Telkom Purwokerto', 'amount' => 3200000, 'percent' => 8.1],
-            ['name' => 'Universitas Amikom Purwokerto', 'amount' => 1800000, 'percent' => 4.5],
-            ['name' => 'Universitas Harapan Bangsa (UHB)', 'amount' => 1400000, 'percent' => 3.6],
-            ['name' => 'Universitas Perwira Purbalingga (UNPERBA)', 'amount' => 1000000, 'percent' => 2.8],
-            ['name' => 'STIE YPPI Purbalingga', 'amount' => 600000, 'percent' => 1.7],
-            ['name' => 'STKIP Purbalingga', 'amount' => 500000, 'percent' => 1.4],
-            ['name' => 'Politeknik Purbalingga', 'amount' => 400000, 'percent' => 1.1],
-        ];
-
-        $reviews = [
-            [
-                'name' => 'Ayu P.',
-                'role' => 'Donatur',
-                'initials' => 'AP',
-                'stars' => 5,
-                'comment' => 'Bisa melihat kabar penyaluran membuat saya merasa dekat dengan orang-orang yang dibantu.',
-            ],
-            [
-                'name' => 'Bima S.',
-                'role' => 'Relawan',
-                'initials' => 'BS',
-                'stars' => 5,
-                'comment' => 'Di dapur ini, kami berbagi pekerjaan, cerita, dan rasa peduli yang sama.',
-            ],
-            [
-                'name' => 'Dika R.',
-                'role' => 'Mahasiswa Penerima Manfaat',
-                'initials' => 'DR',
-                'stars' => 5,
-                'comment' => 'Saat kiriman bulanan terlambat dan uang saku habis, bantuan dari SIDAPUR sangat menolong saya bertahan. Terima kasih donatur.',
-            ],
-        ];
+                return [
+                    'name' => $review->reviewer_name,
+                    'role' => $review->reviewer_role,
+                    'initials' => $initials ?: 'U',
+                    'stars' => (int) $review->rating,
+                    'comment' => $review->comment,
+                ];
+            })->values()->all();
 
         return view('home', [
-            'inflow' => $metrics['inflow'],
-            'outflow' => $metrics['outflow'],
-            'balance' => $metrics['balance'],
-            'totalRecipients' => $metrics['totalRecipients'],
-            'totalDonors' => $metrics['totalDonors'],
-            'campusDistribution' => $campusDistribution,
+            'inflow' => $data['inflow'],
+            'outflow' => $data['outflow'],
+            'balance' => $data['balance'],
+            'totalRecipients' => $data['totalRecipients'],
+            'totalDonors' => $data['totalDonors'],
+            'campusDistribution' => $data['campusDistribution'],
             'reviews' => $reviews,
         ]);
+    }
+
+    public function reviewStore(Request $request)
+    {
+        $validated = $request->validate([
+            'reviewer_name' => ['required', 'string', 'max:100'],
+            'reviewer_role' => ['required', 'string', 'max:60'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['required', 'string', 'max:500'],
+        ]);
+
+        Review::create([
+            'user_id' => Auth::id(),
+            'reviewer_name' => $validated['reviewer_name'],
+            'reviewer_role' => $validated['reviewer_role'],
+            'rating' => $validated['rating'],
+            'comment' => $validated['comment'],
+            'is_visible' => true,
+        ]);
+
+        return redirect(route('home') . '#ulasan')
+            ->with('success', 'Terima kasih! Ulasan Anda berhasil ditambahkan.');
     }
 
     public function about()
@@ -110,38 +131,16 @@ class HomeController extends Controller
 
     public function transparency()
     {
-        $metrics = $this->getBaselineMetrics();
-
-        $campusDistribution = [
-            ['name' => 'Universitas Jenderal Soedirman (UNSOED)', 'amount' => 15200000, 'percent' => 38.4],
-            ['name' => 'UIN Prof. K.H. Saifuddin Zuhri (UIN Saizu)', 'amount' => 9800000, 'percent' => 24.7],
-            ['name' => 'Universitas Muhammadiyah Purwokerto (UMP)', 'amount' => 6400000, 'percent' => 16.2],
-            ['name' => 'Institut Teknologi Telkom Purwokerto', 'amount' => 3200000, 'percent' => 8.1],
-            ['name' => 'Universitas Amikom Purwokerto', 'amount' => 1800000, 'percent' => 4.5],
-            ['name' => 'Universitas Harapan Bangsa (UHB)', 'amount' => 1400000, 'percent' => 3.6],
-            ['name' => 'Universitas Perwira Purbalingga (UNPERBA)', 'amount' => 1000000, 'percent' => 2.8],
-            ['name' => 'STIE YPPI Purbalingga', 'amount' => 600000, 'percent' => 1.7],
-            ['name' => 'STKIP Purbalingga', 'amount' => 500000, 'percent' => 1.4],
-            ['name' => 'Politeknik Purbalingga', 'amount' => 400000, 'percent' => 1.1],
-        ];
-
-        $transactions = [
-            ['date' => '18 Nov 2026', 'title' => 'Penyaluran 40 porsi nasi warung berkah (Area UNSOED)', 'type' => 'outflow', 'amount' => 600000, 'status' => 'Tersalurkan'],
-            ['date' => '17 Nov 2026', 'title' => 'Donasi titipan Hamba Allah via QRIS', 'type' => 'inflow', 'amount' => 1500000, 'status' => 'Terverifikasi'],
-            ['date' => '16 Nov 2026', 'title' => 'Penyaluran 25 porsi paket nasi dapur darurat UIN Saizu', 'type' => 'outflow', 'amount' => 375000, 'status' => 'Tersalurkan'],
-            ['date' => '15 Nov 2026', 'title' => 'Donasi Alumni Purwokerto Peduli', 'type' => 'inflow', 'amount' => 2500000, 'status' => 'Terverifikasi'],
-            ['date' => '14 Nov 2026', 'title' => 'Penyaluran 30 porsi warung mitra UMP', 'type' => 'outflow', 'amount' => 450000, 'status' => 'Tersalurkan'],
-            ['date' => '13 Nov 2026', 'title' => 'Donasi titipan Ibu Siti Rahayu', 'type' => 'inflow', 'amount' => 500000, 'status' => 'Terverifikasi'],
-            ['date' => '12 Nov 2026', 'title' => 'Penyaluran 20 porsi IT Telkom Purwokerto', 'type' => 'outflow', 'amount' => 300000, 'status' => 'Tersalurkan'],
-            ['date' => '10 Nov 2026', 'title' => 'Donasi Mahasiswa Peduli Angkatan 2023', 'type' => 'inflow', 'amount' => 750000, 'status' => 'Terverifikasi'],
-        ];
+        $data = $this->getTransparencyData();
 
         return view('transparency', [
-            'inflow' => $metrics['inflow'],
-            'outflow' => $metrics['outflow'],
-            'balance' => $metrics['balance'],
-            'campusDistribution' => $campusDistribution,
-            'transactions' => $transactions,
+            'inflow' => $data['inflow'],
+            'outflow' => $data['outflow'],
+            'balance' => $data['balance'],
+            'totalRecipients' => $data['totalRecipients'],
+            'totalDonors' => $data['totalDonors'],
+            'campusDistribution' => $data['campusDistribution'],
+            'transactions' => $data['transactions'],
         ]);
     }
 

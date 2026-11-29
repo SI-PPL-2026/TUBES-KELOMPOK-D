@@ -33,29 +33,29 @@
             <div class="bg-white p-7 rounded-2xl border border-[#DEE4DC] shadow-sm space-y-2">
                 <p class="text-xs font-bold text-[#5F6A64] uppercase tracking-wider">Total Donasi Terkumpul</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E]">
-                    Rp {{ number_format($inflow ?? 48000000, 0, ',', '.') }}
+                    Rp {{ number_format($inflow ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#2A6046] font-semibold flex items-center gap-1.5 pt-1">
                     <i data-lucide="arrow-down-left" class="w-4 h-4 text-[#2A6046]"></i>
-                    <span>Akumulasi dari donatur terdaftar & umum</span>
+                    <span>Dari {{ number_format($totalDonors ?? 0, 0, ',', '.') }} donasi terverifikasi</span>
                 </p>
             </div>
 
             <div class="bg-white p-7 rounded-2xl border border-[#DEE4DC] shadow-sm space-y-2">
                 <p class="text-xs font-bold text-[#5F6A64] uppercase tracking-wider">Total Dana Tersalurkan</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E]">
-                    Rp {{ number_format($outflow ?? 39600000, 0, ',', '.') }}
+                    Rp {{ number_format($outflow ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#5F6A64] font-semibold flex items-center gap-1.5 pt-1">
                     <i data-lucide="utensils" class="w-4 h-4 text-[#2A6046]"></i>
-                    <span>Tersalurkan dalam bentuk 12.480+ porsi</span>
+                    <span>Tersalurkan untuk {{ number_format($totalRecipients ?? 0, 0, ',', '.') }} pengajuan selesai</span>
                 </p>
             </div>
 
             <div class="bg-white p-7 rounded-2xl border-2 border-[#2A6046] shadow-sm space-y-2">
                 <p class="text-xs font-bold text-[#2A6046] uppercase tracking-wider">Saldo Kas Operasional Saat Ini</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#2A6046]">
-                    Rp {{ number_format($balance ?? 8400000, 0, ',', '.') }}
+                    Rp {{ number_format($balance ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#5F6A64] font-semibold flex items-center gap-1.5 pt-1">
                     <i data-lucide="shield-check" class="w-4 h-4 text-[#2A6046]"></i>
@@ -85,7 +85,7 @@
         </div>
 
         <div class="bg-[#F4F7F3] p-8 rounded-2xl border border-[#DEE4DC] space-y-5">
-            @foreach($campusDistribution as $campus)
+            @forelse($campusDistribution as $campus)
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
                     <span class="text-[#1F3B2E]">{{ $campus['name'] }}</span>
@@ -98,7 +98,11 @@
                     <div class="h-full bg-[#2A6046] rounded-full transition-all duration-500" style="width: {{ $campus['percent'] }}%"></div>
                 </div>
             </div>
-            @endforeach
+            @empty
+            <p class="text-sm text-[#5F6A64] text-center py-4">
+                Belum ada penyaluran bantuan per kampus yang selesai dicatat.
+            </p>
+            @endforelse
         </div>
 
     </div>

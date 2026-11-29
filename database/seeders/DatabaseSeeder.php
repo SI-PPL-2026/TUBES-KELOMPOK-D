@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\AidRequest;
 use App\Models\Donation;
 use App\Models\Finance;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -79,6 +80,31 @@ class DatabaseSeeder extends Seeder
                 'reason' => 'Kiriman bulanan terlambat, membutuhkan bantuan makan siang di area kampus.',
                 'nominal' => 15000,
                 'status' => 'pending',
+            ]);
+        }
+
+        if (Review::count() === 0) {
+            Review::create([
+                'reviewer_name' => 'Ayu P.',
+                'reviewer_role' => 'Donatur',
+                'rating' => 5,
+                'comment' => 'Bisa melihat kabar penyaluran membuat saya merasa dekat dengan orang-orang yang dibantu.',
+                'is_visible' => true,
+            ]);
+            Review::create([
+                'reviewer_name' => 'Bima S.',
+                'reviewer_role' => 'Relawan',
+                'rating' => 5,
+                'comment' => 'Di dapur ini, kami berbagi pekerjaan, cerita, dan rasa peduli yang sama.',
+                'is_visible' => true,
+            ]);
+            Review::create([
+                'user_id' => $user->id,
+                'reviewer_name' => 'Dika R.',
+                'reviewer_role' => 'Mahasiswa Penerima Manfaat',
+                'rating' => 5,
+                'comment' => 'Saat kiriman bulanan terlambat dan uang saku habis, bantuan dari SIDAPUR sangat menolong saya bertahan. Terima kasih donatur.',
+                'is_visible' => true,
             ]);
         }
     }

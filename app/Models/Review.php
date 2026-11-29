@@ -13,6 +13,8 @@ class Review extends Model
 
     protected $fillable = [
         'user_id',
+        'reviewer_name',
+        'reviewer_role',
         'rating',
         'comment',
         'is_visible',

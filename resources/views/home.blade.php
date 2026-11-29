@@ -5,9 +5,9 @@
 @section('content')
 
 <!-- Hero Section (Figma 1:1) -->
-<section class="w-full bg-[#EAEFE8] pt-12 pb-16 border-b border-[#DEE4DC]">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<section class="w-full min-h-[calc(100vh-89px)] bg-[#EAEFE8] pt-12 pb-12 sm:pb-16 border-b border-[#DEE4DC] flex flex-col">
+    <div class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-between">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center my-auto">
             
             <!-- Hero Left: Copy & Actions -->
             <div class="lg:col-span-7 space-y-6">
@@ -82,9 +82,9 @@
             <div class="bg-white p-6 rounded-xl border border-[#DEE4DC] flex items-center justify-between">
                 <div>
                     <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E] tracking-tight">
-                        {{ number_format($totalRecipients ?? 12480, 0, ',', '.') }}
+                        {{ number_format($totalRecipients ?? 0, 0, ',', '.') }}
                     </p>
-                    <p class="text-sm font-bold text-[#5F6A64] mt-1">Donasi porsi nasi tersalurkan</p>
+                    <p class="text-sm font-bold text-[#5F6A64] mt-1">Pengajuan bantuan tersalurkan</p>
                 </div>
                 <div class="w-12 h-12 rounded-lg bg-[#EAEFE8] text-[#2A6046] flex items-center justify-center">
                     <i data-lucide="utensils" class="w-6 h-6"></i>
@@ -94,9 +94,9 @@
             <div class="bg-white p-6 rounded-xl border border-[#DEE4DC] flex items-center justify-between">
                 <div>
                     <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E] tracking-tight">
-                        {{ number_format($totalDonors ?? 840, 0, ',', '.') }}
+                        {{ number_format($totalDonors ?? 0, 0, ',', '.') }}
                     </p>
-                    <p class="text-sm font-bold text-[#5F6A64] mt-1">Donatur ikut berbagi kebaikan</p>
+                    <p class="text-sm font-bold text-[#5F6A64] mt-1">Donasi terverifikasi masuk</p>
                 </div>
                 <div class="w-12 h-12 rounded-lg bg-[#EAEFE8] text-[#2A6046] flex items-center justify-center">
                     <i data-lucide="users" class="w-6 h-6"></i>
@@ -109,7 +109,7 @@
 
 <!-- Section: Tentang Program SIDAPUR (Figma 1:1) -->
 <section class="w-full bg-white py-20 border-b border-[#DEE4DC]">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             <!-- Left Card Visual -->
@@ -228,7 +228,7 @@
 
 <!-- Section: Transparansi Publik Ringkas (Figma 1:1) -->
 <section class="w-full bg-white py-20 border-b border-[#DEE4DC]">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <!-- Header Section -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -257,7 +257,7 @@
             <div class="p-6 rounded-2xl bg-[#EAEFE8] border border-[#DEE4DC] space-y-2">
                 <p class="text-xs font-bold text-[#5F6A64] uppercase tracking-wider">Total Donasi Terkumpul</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E]">
-                    Rp {{ number_format($inflow ?? 48000000, 0, ',', '.') }}
+                    Rp {{ number_format($inflow ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#2A6046] font-semibold flex items-center gap-1 pt-1">
                     <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Dari donatur perorangan & komunitas
@@ -268,7 +268,7 @@
             <div class="p-6 rounded-2xl bg-[#EAEFE8] border border-[#DEE4DC] space-y-2">
                 <p class="text-xs font-bold text-[#5F6A64] uppercase tracking-wider">Dana Tersalurkan</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#1F3B2E]">
-                    Rp {{ number_format($outflow ?? 39600000, 0, ',', '.') }}
+                    Rp {{ number_format($outflow ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#5F6A64] font-semibold flex items-center gap-1 pt-1">
                     <i data-lucide="check" class="w-4 h-4 text-[#2A6046]"></i> Dialokasikan untuk porsi makan mahasiswa
@@ -279,7 +279,7 @@
             <div class="p-6 rounded-2xl bg-white border-2 border-[#2A6046] shadow-sm space-y-2">
                 <p class="text-xs font-bold text-[#2A6046] uppercase tracking-wider">Saldo Kas Operasional</p>
                 <p class="text-3xl sm:text-4xl font-black text-[#2A6046]">
-                    Rp {{ number_format($balance ?? 8400000, 0, ',', '.') }}
+                    Rp {{ number_format($balance ?? 0, 0, ',', '.') }}
                 </p>
                 <p class="text-xs text-[#5F6A64] font-semibold flex items-center gap-1 pt-1">
                     <i data-lucide="shield" class="w-4 h-4 text-[#2A6046]"></i> Siap disalurkan untuk kebutuhan darurat
@@ -297,7 +297,7 @@
             </div>
 
             <div class="space-y-4">
-                @foreach($campusDistribution as $campus)
+                @forelse($campusDistribution as $campus)
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
                         <span class="text-[#1F3B2E] truncate pr-4">{{ $campus['name'] }}</span>
@@ -310,7 +310,11 @@
                         <div class="h-full bg-[#2A6046] rounded-full" style="width: {{ $campus['percent'] }}%"></div>
                     </div>
                 </div>
-                @endforeach
+                @empty
+                <p class="text-sm text-[#5F6A64] text-center py-4">
+                    Belum ada penyaluran bantuan per kampus yang selesai dicatat.
+                </p>
+                @endforelse
             </div>
         </div>
 
@@ -318,8 +322,8 @@
 </section>
 
 <!-- Section: Suara Kebaikan (Testimoni Komunitas - Figma 1:1) -->
-<section class="w-full bg-[#EAEFE8] py-20 border-b border-[#DEE4DC]">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+<section id="ulasan" class="w-full bg-[#EAEFE8] py-20 border-b border-[#DEE4DC]">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <div class="text-center max-w-2xl mx-auto space-y-3">
             <span class="text-xs font-black tracking-widest text-[#2A6046] uppercase">
@@ -334,11 +338,11 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($reviews as $review)
+            @forelse($reviews as $review)
             <div class="bg-white p-7 rounded-2xl border border-[#DEE4DC] shadow-sm flex flex-col justify-between space-y-6">
                 <div class="space-y-3">
                     <div class="text-amber-500 text-sm tracking-wider">
-                        ★★★★★
+                        {{ str_repeat('★', $review['stars']) }}{{ str_repeat('☆', max(0, 5 - $review['stars'])) }}
                     </div>
                     <p class="text-sm text-[#2B3A33] leading-relaxed italic">
                         “{{ $review['comment'] }}”
@@ -354,7 +358,74 @@
                     </div>
                 </div>
             </div>
-            @endforeach
+            @empty
+            <div class="md:col-span-3 bg-white p-8 rounded-2xl border border-[#DEE4DC] text-center text-sm text-[#5F6A64]">
+                Belum ada ulasan. Jadilah yang pertama berbagi cerita kebaikan!
+            </div>
+            @endforelse
+        </div>
+
+        <!-- Form Tambah Ulasan -->
+        <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-[#DEE4DC] shadow-sm space-y-5">
+            <div class="space-y-1">
+                <h3 class="text-lg sm:text-xl font-black text-[#1F3B2E]">Bagikan Ulasan Anda</h3>
+                <p class="text-xs sm:text-sm text-[#5F6A64]">Ceritakan pengalaman Anda bersama SIDAPUR sebagai donatur, penerima manfaat, atau relawan.</p>
+            </div>
+
+            @if ($errors->hasAny(['reviewer_name', 'reviewer_role', 'rating', 'comment']))
+                <div class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-semibold space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p>• {{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('review.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="reviewer_name" class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Nama</label>
+                        <input id="reviewer_name" type="text" name="reviewer_name" value="{{ old('reviewer_name', Auth::user()->name ?? '') }}" required placeholder="Nama Anda"
+                            class="w-full px-3.5 py-2.5 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="reviewer_role" class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Peran</label>
+                        <select id="reviewer_role" name="reviewer_role" required
+                            class="w-full px-3.5 py-2.5 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">
+                            <option value="Donatur" {{ old('reviewer_role') === 'Donatur' ? 'selected' : '' }}>Donatur</option>
+                            <option value="Mahasiswa Penerima Manfaat" {{ old('reviewer_role') === 'Mahasiswa Penerima Manfaat' ? 'selected' : '' }}>Mahasiswa Penerima Manfaat</option>
+                            <option value="Relawan" {{ old('reviewer_role') === 'Relawan' ? 'selected' : '' }}>Relawan</option>
+                            <option value="Masyarakat Umum" {{ old('reviewer_role') === 'Masyarakat Umum' ? 'selected' : '' }}>Masyarakat Umum</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="rating" class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Penilaian</label>
+                    <select id="rating" name="rating" required
+                        class="w-full px-3.5 py-2.5 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm font-bold text-amber-600 focus:outline-none focus:border-[#2A6046] transition">
+                        <option value="5" {{ old('rating', '5') == '5' ? 'selected' : '' }}>★★★★★ (5 - Sangat Baik)</option>
+                        <option value="4" {{ old('rating') == '4' ? 'selected' : '' }}>★★★★☆ (4 - Baik)</option>
+                        <option value="3" {{ old('rating') == '3' ? 'selected' : '' }}>★★★☆☆ (3 - Cukup)</option>
+                        <option value="2" {{ old('rating') == '2' ? 'selected' : '' }}>★★☆☆☆ (2 - Kurang)</option>
+                        <option value="1" {{ old('rating') == '1' ? 'selected' : '' }}>★☆☆☆☆ (1 - Sangat Kurang)</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="comment" class="block text-xs font-bold uppercase tracking-wider text-[#1F3B2E]">Ulasan / Pesan</label>
+                    <textarea id="comment" name="comment" rows="3" required maxlength="500" placeholder="Tuliskan ulasan atau pengalaman Anda di sini..."
+                        class="w-full px-3.5 py-2.5 bg-[#F4F7F3] border border-[#DEE4DC] rounded-xl text-sm focus:outline-none focus:border-[#2A6046] transition">{{ old('comment') }}</textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-3 bg-[#2A6046] hover:bg-[#1F3B2E] text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center gap-2">
+                        <span>Kirim Ulasan</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
         </div>
 
     </div>
@@ -362,7 +433,7 @@
 
 <!-- Section: Ajakan Kolaborasi & Donasi (Bottom Banner) -->
 <section class="w-full bg-[#2A6046] py-16 text-white">
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
         <h2 class="text-3xl sm:text-4xl font-black tracking-tight max-w-2xl mx-auto">
             Mari Bersama Hadirkan Kebaikan dalam Seporsi Nasi
         </h2>
